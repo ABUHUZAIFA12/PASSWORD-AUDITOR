@@ -24,6 +24,18 @@
       <div class="badge">LOCAL ENCRYPTED AUDIT</div>
     </header>
 
+    <div class="vault-bar">
+    <div id="auth-logged-out" class="auth-row">
+    <input type="text" id="auth-user" placeholder="Username" autocomplete="off" />
+    <input type="password" id="auth-pass" placeholder="Master PIN / Password" autocomplete="off" />
+    <button id="login-btn" class="mini-btn" type="button">Login / Sign Up</button>
+    </div>
+    <div id="auth-logged-in" class="auth-row hidden">
+    <span class="user-pill">Signed in as <strong id="active-user-label"></strong></span>
+    <button id="logout-btn" class="mini-btn danger" type="button">Logout</button>
+  </div>
+  </div>
+
     <div class="input-section">
       <label for="password-input" class="input-label">Password</label>
       <div class="input-group">
@@ -106,6 +118,17 @@
     <p class="privacy-note">
       Zero-knowledge local hashing. Only the first 5 characters of SHA-1 are transmitted to HIBP via k-anonymity.
     </p>
+    <section id="vault-section" class="vault-section hidden">
+  <div class="vault-header">
+    <span>SAVED GENERATED PASSWORDS</span>
+    <span id="vault-count">0 saved</span>
+  </div>
+  <div class="vault-save-row">
+    <input type="text" id="pwd-label" placeholder="Label (e.g., Gmail, GitHub)..." />
+    <button id="save-pwd-btn" class="mini-btn" type="button">Save Current</button>
+  </div>
+  <ul id="saved-list" class="saved-list"></ul>
+</section>
   </main>
 
   <script src="script.js"></script>

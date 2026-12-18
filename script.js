@@ -408,3 +408,155 @@ if (canvas) {
     requestAnimationFrame(animate);
   }
   animate();
+// --- Local User Login & Generated Password Vault ---
+const authLoggedOut = document.getElementById("auth-logged-out");
+const authLoggedIn = document.getElementById("auth-logged-in");
+const authUserInput = document.getElementById("auth-user");
+const authPassInput = document.getElementById("auth-pass");
+const loginBtn = document.getElementById("login-btn");
+const logoutBtn = document.getElementById("logout-btn");
+const activeUserLabel = document.getElementById("active-user-label");
+const vaultSection = document.getElementById("vault-section");
+const vaultCount = document.getElementById("vault-count");
+const pwdLabelInput = document.getElementById("pwd-label");
+const savePwdBtn = document.getElementById("save-pwd-btn");
+const savedList = document.getElementById("saved-list");
+
+const USERS_KEY = "pa_users_v1";
+const SESSION_KEY = "pa_active_user";
+
+async function sha256Hex(text) {
+  const data = new TextEncoder().encode(text);
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function getUsers() {
+  return JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+}
+
+function saveUsers(users) {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function renderVault(username) {
+  const users = getUsers();
+  const items = users[username]?.passwords || [];
+  vaultCount.textContent = `${items.length} saved`;
+  savedList.innerHTML = "";
+
+  if (items.length === 0) {
+    savedList.innerHTML = `<li style="color:#64748b;font-size:0.75rem;text-align:center;padding:8px;">No passwords saved yet. Generate or enter one above.</li>`;
+    return;
+  }
+
+  items.forEach((item, idx) => {
+    const li = document.createElement("li");
+    li.className = "saved-item";
+    li.innerHTML = `
+      <div class="saved-info">
+        <span class="saved-label">${item.label}</span>
+        <span class="saved-pass">${item.value}</span>
+      </div>
+      <div class="saved-actions">
+        <button class="mini-btn" type="button" data-copy="${idx}">Copy</button>
+        <button class="mini-btn danger" type="button" data-del="${idx}">Del</button>
+      </div>
+    `;
+    savedList.appendChild(li);
+  });
+
+  savedList.querySelectorAll("[data-copy]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const i = btn.getAttribute("data-copy");
+      await navigator.clipboard.writeText(items[i].value);
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy"), 1200);
+    });
+  });
+
+  savedList.querySelectorAll("[data-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const i = Number(btn.getAttribute("data-del"));
+      const u = getUsers();
+      u[username].passwords.splice(i, 1);
+      saveUsers(u);
+      renderVault(username);
+    });
+  });
+}
+
+function setLoggedInUI(username) {
+  if (username) {
+    authLoggedOut.classList.add("hidden");
+    authLoggedIn.classList.remove("hidden");
+    vaultSection.classList.remove("hidden");
+    activeUserLabel.textContent = username;
+    renderVault(username);
+  } else {
+    authLoggedOut.classList.remove("hidden");
+    authLoggedIn.classList.add("hidden");
+    vaultSection.classList.add("hidden");
+  }
+}
+
+function savePasswordForUser(username, label, value) {
+  if (!username || !value) return;
+  const users = getUsers();
+  if (!users[username]) return;
+  users[username].passwords.unshift({
+    label: label || `Generated ${new Date().toLocaleTimeString()}`,
+    value,
+  });
+  saveUsers(users);
+  renderVault(username);
+}
+
+// Login or auto-register
+loginBtn.addEventListener("click", async () => {
+  const username = authUserInput.value.trim().toLowerCase();
+  const master = authPassInput.value;
+  if (!username || !master) return alert("Enter both username and master password.");
+
+  const users = getUsers();
+  const masterHash = await sha256Hex(master);
+
+  if (!users[username]) {
+    users[username] = { masterHash, passwords: [] };
+    saveUsers(users);
+  } else if (users[username].masterHash !== masterHash) {
+    return alert("Incorrect master password for this username.");
+  }
+
+  localStorage.setItem(SESSION_KEY, username);
+  authPassInput.value = "";
+  setLoggedInUI(username);
+});
+
+logoutBtn.addEventListener("click", () => {
+  localStorage.removeItem(SESSION_KEY);
+  setLoggedInUI(null);
+});
+
+savePwdBtn.addEventListener("click", () => {
+  const user = localStorage.getItem(SESSION_KEY);
+  if (!user || !passwordInput.value) return;
+  savePasswordForUser(user, pwdLabelInput.value.trim(), passwordInput.value);
+  pwdLabelInput.value = "";
+});
+
+// Auto-save whenever the user generates a password while logged in
+generateBtn.addEventListener("click", () => {
+  const user = localStorage.getItem(SESSION_KEY);
+  if (user && passwordInput.value) {
+    savePasswordForUser(user, pwdLabelInput.value.trim(), passwordInput.value);
+  }
+});
+
+// Restore session on reload
+const existingSession = localStorage.getItem(SESSION_KEY);
+if (existingSession && getUsers()[existingSession]) {
+  setLoggedInUI(existingSession);
+}
