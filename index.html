@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Auditor — Local Security Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Modern Inter & JetBrains Mono fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <canvas id="matrix-bg"></canvas>
+
+  <main class="card">
+    <header class="card-header">
+      <div class="brand">
+        <svg class="shield-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <h1>PASSWORD AUDITOR</h1>
+      </div>
+      <div class="badge">LOCAL ENCRYPTED AUDIT</div>
+    </header>
+
+    <div class="input-section">
+      <label for="password-input" class="input-label">Password</label>
+      <div class="input-group">
+        <input
+          type="password"
+          id="password-input"
+          placeholder="Type or generate a password..."
+          autocomplete="off"
+        />
+        <button id="toggle-btn" class="icon-btn" type="button" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span>Show</span>
+        </button>
+        <button id="copy-btn" class="icon-btn" type="button" aria-label="Copy password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copy</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Strength Display -->
+    <div class="meter-container">
+      <div class="meter">
+        <div id="meter-bar" class="meter-bar"></div>
+      </div>
+      <div class="strength-meta">
+        <span id="strength-label">Enter a password</span>
+        <span id="entropy-label">0 bits entropy</span>
+      </div>
+      <div class="crack-time">
+        Est. brute-force time: <strong id="crack-time-label">—</strong>
+      </div>
+    </div>
+
+    <!-- Checklist -->
+    <ul class="checklist" id="checklist">
+      <li id="chk-length"><span class="chk-status">[OK]</span> At least 12 characters</li>
+      <li id="chk-upper"><span class="chk-status">[OK]</span> Uppercase letter (A–Z)</li>
+      <li id="chk-lower"><span class="chk-status">[OK]</span> Lowercase letter (a–z)</li>
+      <li id="chk-number"><span class="chk-status">[OK]</span> Number (0–9)</li>
+      <li id="chk-symbol"><span class="chk-status">[OK]</span> Special symbol (!@#$...)</li>
+    </ul>
+
+    <!-- Smart Pattern Warnings -->
+    <div id="pattern-warnings" class="pattern-warnings hidden"></div>
+
+    <!-- Live SHA-1 k-Anonymity Visualizer -->
+    <div class="hash-box" id="hash-box">
+      <div class="hash-header">
+        <span>LIVE SHA-1 DIGEST (k-Anonymity)</span>
+        <span id="hash-status">[IDLE]</span>
+      </div>
+      <div class="hash-output">
+        <span id="hash-prefix" class="hash-prefix">-----</span><span id="hash-suffix" class="hash-suffix">-----------------------------------</span>
+      </div>
+      <div class="hash-legend">
+        <span class="legend-sent">■ [SENT TO API] First 5 chars</span>
+        <span class="legend-local">■ [NEVER LEAVES DEVICE] Remaining 35 chars</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-buttons">
+      <button id="breach-btn" class="primary-btn" type="button" disabled>
+        Check Data Breaches (HIBP)
+      </button>
+      <button id="generate-btn" class="secondary-btn" type="button">
+        Generate Strong Password
+      </button>
+    </div>
+
+    <div id="breach-result" class="breach-result hidden"></div>
+
+    <p class="privacy-note">
+      Zero-knowledge local hashing. Only the first 5 characters of SHA-1 are transmitted to HIBP via k-anonymity.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
