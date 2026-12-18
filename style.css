@@ -452,24 +452,56 @@ input:focus {
 }
 
 /* Responsiveness */
+/* Prevent horizontal overflow on small screens */
+* {
+  box-sizing: border-box;
+}
+
+.vault-save-row input,
+.auth-row input,
+.input-group input {
+  min-width: 0;
+  flex: 1;
+}
+
 @media (max-width: 500px) {
   body {
     padding: 12px;
-    align-items: flex-start;
+    overflow-x: hidden;
   }
 
   .card {
-    padding: 20px 18px;
-    border-radius: 12px;
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 14px;
+    overflow: hidden;
   }
 
-  .card-header {
-    margin-bottom: 18px;
+  /* Keep the SHA-1 hash wrapping cleanly inside the box */
+  .hash-display {
+    word-break: break-all;
+    white-space: normal;
   }
 
-  .hash-legend {
+  /* Stack the Label input and Save Current button nicely */
+  .vault-save-row {
     flex-direction: column;
-    gap: 4px;
+  }
+
+  .vault-save-row .mini-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Make saved password items wrap neatly without overflowing */
+  .saved-item {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .saved-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
 /* --- Local Vault & Login --- */
